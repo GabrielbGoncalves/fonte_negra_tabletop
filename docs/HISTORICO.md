@@ -93,3 +93,15 @@ Tudo nos emuladores e com o Chrome headless via DevTools Protocol:
 - `loja.html` foi reescrita (com SDK do Firebase, CSP e escape) e as regras de compra dos jogadores entraram em `database.rules.json`.
 - A CSP ainda tem `'unsafe-inline'`, e o Tailwind vem do Play CDN. Resolver os dois exige um passo de build.
 - App Check ainda não implementado.
+
+## 10. Metaverso: mapa, contextos, andares e combate (Grimório VTT 3)
+
+O `metaverso.html` recebeu as atualizações do protótipo "Grimório VTT 3", adaptadas ao Firebase, aos papéis e às regras:
+- **Módulo Mapa** (primeiro do menu): camadas e sub-mapas, fundo por camada, pinos com tipo, disponibilidade e pontos de interesse, rotas, editor (grade, snap, arrastar pinos), busca e filtros, calendário com prazos e avanço de tempo, anotações dos jogadores, efeitos sonoros e backup em JSON. Pontos ocultos ficam num nó que só o Mestre lê.
+- O card do `map_total.html` saiu do hub: na primeira abertura do Mestre com o mapa vazio, locais, notas e data são importados do nó `map_total`.
+- **Investigação e masmorra por ponto do mapa**: `ativa` escolhe a aberta, e as regras só deixam o jogador ler essa. Os dados antigos (na raiz dos nós) migram para o contexto `livre` na primeira abertura do Mestre.
+- **Dungeon**: andares, escadas (andar vizinho ou portal manual), "puxar grupo", inimigos com PV/movimento/iniciativa e combate por turnos com limite de passos validado nas regras.
+- O monitor do HUD pode ficar fixo na base da tela.
+- Ficaram de fora a barra de papéis P1–P4 e o modal de URL da nuvem do protótipo: os papéis vêm do login e o banco é o Firebase do projeto.
+
+Testado nos emuladores com o Chrome headless, como Mestre e como Jogador: importação do `map_total`, migrações, notas, acesso à masmorra só quando ativa, limite de passos, e as leituras negadas (segredos, pontos ocultos e masmorra inativa).

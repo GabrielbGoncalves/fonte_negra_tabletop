@@ -201,72 +201,122 @@
           }
         }
       },
-      "investigacao": {
+      "mapa": {
+        ".read": "auth != null && root.child('mestres/' + auth.uid).val() === true",
         ".write": "auth != null && root.child('mestres/' + auth.uid).val() === true",
-        "cena": {
-          ".read": "auth != null && (root.child('mestres/' + auth.uid).val() === true || root.child('jogadores/' + auth.uid).val() === true)"
-        },
-        "estado": {
-          ".read": "auth != null && (root.child('mestres/' + auth.uid).val() === true || root.child('jogadores/' + auth.uid).val() === true)"
-        },
-        "reveladas": {
-          ".read": "auth != null && (root.child('mestres/' + auth.uid).val() === true || root.child('jogadores/' + auth.uid).val() === true)"
-        },
-        "segredos": {
-          ".read": "auth != null && root.child('mestres/' + auth.uid).val() === true"
+        "camadas": { ".read": "auth != null && (root.child('mestres/' + auth.uid).val() === true || root.child('jogadores/' + auth.uid).val() === true)" },
+        "fundos": { ".read": "auth != null && (root.child('mestres/' + auth.uid).val() === true || root.child('jogadores/' + auth.uid).val() === true)" },
+        "locais": { ".read": "auth != null && (root.child('mestres/' + auth.uid).val() === true || root.child('jogadores/' + auth.uid).val() === true)" },
+        "ocultos": { ".read": "auth != null && root.child('mestres/' + auth.uid).val() === true" },
+        "calendario": { ".read": "auth != null && (root.child('mestres/' + auth.uid).val() === true || root.child('jogadores/' + auth.uid).val() === true)" },
+        "prazos": { ".read": "auth != null && (root.child('mestres/' + auth.uid).val() === true || root.child('jogadores/' + auth.uid).val() === true)" },
+        "notas": {
+          ".read": "auth != null && (root.child('mestres/' + auth.uid).val() === true || root.child('jogadores/' + auth.uid).val() === true)",
+          "$id": {
+            ".write": "auth != null && root.child('jogadores/' + auth.uid).val() === true && !data.exists() && newData.exists()",
+            ".validate": "$id.length <= 40 && newData.hasChildren(['texto', 'local', 'data', 'feito', 't'])",
+            "texto": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 300" },
+            "local": { ".validate": "newData.isString() && newData.val().length <= 40" },
+            "data": { ".validate": "newData.isString() && newData.val().length <= 30" },
+            "feito": { ".write": "auth != null && root.child('jogadores/' + auth.uid).val() === true && data.exists() && newData.exists()", ".validate": "newData.isBoolean()" },
+            "t": { ".validate": "newData.isNumber() && newData.val() <= now + 60000" },
+            "$other": { ".validate": false }
+          }
+        }
+      },
+      "investigacao": {
+        ".read": "auth != null && root.child('mestres/' + auth.uid).val() === true",
+        ".write": "auth != null && root.child('mestres/' + auth.uid).val() === true",
+        "ativa": { ".read": "auth != null && (root.child('mestres/' + auth.uid).val() === true || root.child('jogadores/' + auth.uid).val() === true)", ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{1,40}$/)" },
+        "cenas": {
+          "$ctx": {
+            "cena": { ".read": "auth != null && root.child('jogadores/' + auth.uid).val() === true && root.child('metaverso/investigacao/ativa').val() === $ctx" },
+            "estado": { ".read": "auth != null && root.child('jogadores/' + auth.uid).val() === true && root.child('metaverso/investigacao/ativa').val() === $ctx" },
+            "reveladas": { ".read": "auth != null && root.child('jogadores/' + auth.uid).val() === true && root.child('metaverso/investigacao/ativa').val() === $ctx" }
+          }
         }
       },
       "dungeon": {
-        ".read": "auth != null && (root.child('mestres/' + auth.uid).val() === true || root.child('jogadores/' + auth.uid).val() === true)",
+        ".read": "auth != null && root.child('mestres/' + auth.uid).val() === true",
         ".write": "auth != null && root.child('mestres/' + auth.uid).val() === true",
-        "jogadores": {
-          "$uid": {
-            ".write": "auth != null && auth.uid === $uid && root.child('jogadores/' + auth.uid).val() === true",
-            ".validate": "newData.hasChildren(['nome', 'x', 'y', 'dir', 'nevoa'])",
-            "nome": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 60" },
-            "x": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 34 && newData.val() % 1 === 0" },
-            "y": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 34 && newData.val() % 1 === 0" },
-            "dir": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3 && newData.val() % 1 === 0" },
-            "nevoa": { ".validate": "newData.isString() && newData.val().length <= 1225" },
-            "$other": { ".validate": false }
-          }
-        },
-        "meta": {
-          "$celula": {
-            ".write": "auth != null && root.child('jogadores/' + auth.uid).val() === true && newData.exists()",
-            ".validate": "$celula.matches(/^[0-9]{1,2}_[0-9]{1,2}$/)",
-            "aberta": { ".validate": "newData.isBoolean()" },
-            "trancada": { ".validate": "newData.isBoolean() && (root.child('mestres/' + auth.uid).val() === true || newData.val() === false || data.val() === true)" },
-            "coletado": { ".validate": "newData.isBoolean()" },
-            "armadilha": { ".validate": "newData.isBoolean()" },
-            "inspecionado": { ".validate": "newData.isBoolean()" },
-            "$other": { ".validate": false }
-          }
-        },
-        "chaves": {
-          ".write": "auth != null && root.child('jogadores/' + auth.uid).val() === true && newData.isNumber() && (data.exists() ? (newData.val() === data.val() + 1 || newData.val() === data.val() - 1) : newData.val() === 1)",
-          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99 && newData.val() % 1 === 0"
-        },
-        "bolsa": {
-          "$id": {
-            ".write": "auth != null && root.child('jogadores/' + auth.uid).val() === true && !data.exists() && newData.exists()",
-            ".validate": "$id.length <= 40 && newData.hasChildren(['icone', 'rotulo', 'quem', 'onde', 't'])",
-            "icone": { ".validate": "newData.isString() && newData.val().length <= 8" },
-            "rotulo": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 120" },
-            "quem": { ".validate": "newData.isString() && newData.val().length <= 60" },
-            "onde": { ".validate": "newData.isString() && newData.val().length <= 30" },
-            "t": { ".validate": "newData.isNumber() && newData.val() <= now + 60000" },
-            "$other": { ".validate": false }
-          }
-        },
-        "log": {
-          "$id": {
-            ".write": "auth != null && root.child('jogadores/' + auth.uid).val() === true && !data.exists() && newData.exists()",
-            ".validate": "$id.length <= 40 && newData.hasChildren(['t', 'texto', 'tom'])",
-            "t": { ".validate": "newData.isNumber() && newData.val() <= now + 60000" },
-            "texto": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 300" },
-            "tom": { ".validate": "newData.val() === 'normal' || newData.val() === 'perigo' || newData.val() === 'ouro' || newData.val() === 'ok' || newData.val() === 'roxo' || newData.val() === 'ciano' || newData.val() === 'aviso'" },
-            "$other": { ".validate": false }
+        "ativa": { ".read": "auth != null && (root.child('mestres/' + auth.uid).val() === true || root.child('jogadores/' + auth.uid).val() === true)", ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{1,40}$/)" },
+        "masmorras": {
+          "$ctx": {
+            ".read": "auth != null && root.child('jogadores/' + auth.uid).val() === true && root.child('metaverso/dungeon/ativa').val() === $ctx",
+            "jogadores": {
+              "$uid": {
+                ".write": "auth != null && auth.uid === $uid && root.child('jogadores/' + auth.uid).val() === true && root.child('metaverso/dungeon/ativa').val() === $ctx",
+                ".validate": "newData.hasChildren(['nome', 'x', 'y', 'dir', 'andar'])",
+                "nome": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 60" },
+                "x": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 34 && newData.val() % 1 === 0" },
+                "y": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 34 && newData.val() % 1 === 0" },
+                "dir": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3 && newData.val() % 1 === 0" },
+                "andar": { ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{1,40}$/) && newData.parent().parent().parent().child('andares/' + newData.val()).exists()" },
+                "nevoa": {
+                  "$andar": { ".validate": "$andar.length <= 40 && newData.isString() && newData.val().length <= 1225" }
+                },
+                "$other": { ".validate": false }
+              }
+            },
+            "meta": {
+              "$andar": {
+                "$celula": {
+                  ".write": "auth != null && root.child('jogadores/' + auth.uid).val() === true && root.child('metaverso/dungeon/ativa').val() === $ctx && newData.exists()",
+                  ".validate": "$andar.length <= 40 && $celula.matches(/^[0-9]{1,2}_[0-9]{1,2}$/)",
+                  "aberta": { ".validate": "newData.isBoolean()" },
+                  "trancada": { ".validate": "newData.isBoolean() && (root.child('mestres/' + auth.uid).val() === true || newData.val() === false || data.val() === true)" },
+                  "coletado": { ".validate": "newData.isBoolean()" },
+                  "armadilha": { ".validate": "newData.isBoolean()" },
+                  "inspecionado": { ".validate": "newData.isBoolean()" },
+                  "$other": { ".validate": false }
+                }
+              }
+            },
+            "chaves": { ".write": "auth != null && root.child('jogadores/' + auth.uid).val() === true && root.child('metaverso/dungeon/ativa').val() === $ctx && newData.isNumber() && (data.exists() ? (newData.val() === data.val() + 1 || newData.val() === data.val() - 1) : newData.val() === 1)", ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99 && newData.val() % 1 === 0" },
+            "bolsa": {
+              "$id": {
+                ".write": "auth != null && root.child('jogadores/' + auth.uid).val() === true && root.child('metaverso/dungeon/ativa').val() === $ctx && !data.exists() && newData.exists()",
+                ".validate": "$id.length <= 40 && newData.hasChildren(['icone', 'rotulo', 'quem', 'onde', 't'])",
+                "icone": { ".validate": "newData.isString() && newData.val().length <= 8" },
+                "rotulo": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 120" },
+                "quem": { ".validate": "newData.isString() && newData.val().length <= 60" },
+                "onde": { ".validate": "newData.isString() && newData.val().length <= 30" },
+                "t": { ".validate": "newData.isNumber() && newData.val() <= now + 60000" },
+                "$other": { ".validate": false }
+              }
+            },
+            "log": {
+              "$id": {
+                ".write": "auth != null && root.child('jogadores/' + auth.uid).val() === true && root.child('metaverso/dungeon/ativa').val() === $ctx && !data.exists() && newData.exists()",
+                ".validate": "$id.length <= 40 && newData.hasChildren(['t', 'texto', 'tom'])",
+                "t": { ".validate": "newData.isNumber() && newData.val() <= now + 60000" },
+                "texto": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 300" },
+                "tom": { ".validate": "newData.val() === 'normal' || newData.val() === 'perigo' || newData.val() === 'ouro' || newData.val() === 'ok' || newData.val() === 'roxo' || newData.val() === 'ciano' || newData.val() === 'aviso'" },
+                "$other": { ".validate": false }
+              }
+            },
+            "viagem": {
+              ".write": "auth != null && root.child('jogadores/' + auth.uid).val() === true && root.child('metaverso/dungeon/ativa').val() === $ctx && newData.exists()",
+              ".validate": "newData.hasChildren(['id', 'andar', 'x', 'y', 't', 'quem'])",
+              "id": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 40" },
+              "andar": { ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{1,40}$/) && newData.parent().parent().child('andares/' + newData.val()).exists()" },
+              "x": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 34 && newData.val() % 1 === 0" },
+              "y": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 34 && newData.val() % 1 === 0" },
+              "t": { ".validate": "newData.isNumber() && newData.val() <= now + 60000" },
+              "quem": { ".validate": "newData.isString() && newData.val().length <= 60" },
+              "$other": { ".validate": false }
+            },
+            "combate": {
+              "progresso": {
+                "$cid": {
+                  ".write": "auth != null && root.child('jogadores/' + auth.uid).val() === true && root.child('metaverso/dungeon/ativa').val() === $ctx && $cid === 'p_' + auth.uid && root.child('metaverso/dungeon/masmorras/' + $ctx + '/combate/ativo').val() === true && root.child('metaverso/dungeon/masmorras/' + $ctx + '/combate/vez').val() === $cid",
+                  ".validate": "$cid.length <= 140 && newData.hasChildren(['usados', 'caminho'])",
+                  "usados": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 60 && newData.val() % 1 === 0 && newData.val() <= newData.parent().parent().parent().child('ordem/' + $cid + '/mov').val()" },
+                  "caminho": { ".validate": "newData.isString() && newData.val().length <= 1200" },
+                  "$other": { ".validate": false }
+                }
+              }
+            }
           }
         }
       },
